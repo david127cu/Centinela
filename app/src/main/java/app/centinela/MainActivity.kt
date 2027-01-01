@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.*
+import android.net.Uri
+import android.provider.Settings
 import android.os.*
 import android.view.View
 import android.widget.*
@@ -68,6 +70,13 @@ class MainActivity : Activity() {
         }
         button("Silenciar esta alarma") {
             if (Monitor.running) startService(Intent(this, Monitor::class.java).setAction("silence"))
+        }
+        button("Permitir sin límite de batería") {
+            val pm = getSystemService(PowerManager::class.java)
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                Toast.makeText(this, "Ya está permitido", Toast.LENGTH_SHORT).show()
+            } else startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:$packageName")))
         }
         toggle = button("Iniciar vigilancia") {
             if (Monitor.running) stopService(Intent(this, Monitor::class.java)) else start()

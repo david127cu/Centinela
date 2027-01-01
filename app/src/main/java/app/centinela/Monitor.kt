@@ -72,14 +72,18 @@ class Monitor : Service(), LocationListener {
         nm.createNotificationChannel(NotificationChannel("m", "Monitorización", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val note = Notification.Builder(this, "m").setSmallIcon(R.drawable.icono)
-            .setContentTitle("Centinela está vigilando la señal").setContentIntent(open).build()
+            .setContentTitle("Centinela está vigilando la señal").setContentIntent(open).setOngoing(true)
+            .addAction(Notification.Action.Builder(null, "Silenciar",
+                PendingIntent.getService(this, 1, Intent(this, Monitor::class.java).setAction("silence"),
+                    PendingIntent.FLAG_IMMUTABLE)).build())
+            .build()
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             else startForeground(1, note)
             lm = getSystemService(LocationManager::class.java)
             lm.registerGnssStatusCallback(gnss, handler)
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this)
-        } catch (e: SecurityException) { stopSelf(); return }
+        } catch (e: Exception) { stopSelf(); return }
         wake = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "centinela:m").apply { acquire() }
         samples = 0; baseline = 0f; interrupted = false; history.clear(); running = true
